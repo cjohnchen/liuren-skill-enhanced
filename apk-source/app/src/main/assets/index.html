@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>六壬断课 · AI</title>
+<style>
+:root{--bg:#12151c;--card:#1b202b;--card2:#232a38;--line:#323b4d;--tx:#e8ecf4;--mut:#9aa6bd;--acc:#c8a45c;--red:#e05a5a;--green:#4caf7d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:17px;margin:0;color:var(--acc);letter-spacing:1px}
+header .sub{font-size:11px;color:var(--mut)}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--line)}
+.tab{flex:1;text-align:center;padding:11px 0;color:var(--mut);font-size:13px;border-bottom:2px solid transparent}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.page{display:none;padding:14px}.page.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;color:var(--mut);font-size:12px;margin:8px 0 4px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:7px;padding:9px 10px;font-size:15px;outline:none}
+input:focus,textarea:focus{border-color:var(--acc)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{background:var(--acc);color:#1a1408;border:0;border-radius:7px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+.btn2{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+.wide{width:100%;margin-top:10px}
+.ghost{background:var(--card2);color:var(--acc);border:1px solid var(--acc)}
+.sw{display:flex;align-items:center;color:var(--mut);font-size:12px;margin:8px 0 2px}
+.pillbox{margin-top:8px}
+.pillrow{display:flex;gap:8px;margin-bottom:8px}
+.pz{flex:1;display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:5px 10px}
+.pz .lb{color:var(--acc);font-size:12px;flex:none;min-width:26px}
+.pz input{border:0;background:transparent;padding:2px 0;font-size:16px;font-weight:600;text-align:left;letter-spacing:1px}
+.pz.hand{border-color:var(--acc);background:rgba(200,164,92,.12)}
+.hint{color:var(--mut);font-size:12px;margin-top:6px}
+.sec{color:var(--acc);font-size:13px;font-weight:600;margin:14px 0 8px;border-left:3px solid var(--acc);padding-left:8px}
+.pan{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px}
+.pan div{background:var(--card2);border-radius:6px;padding:7px;text-align:center}
+.pan .k{color:var(--mut);font-size:11px}
+.pan .v{font-size:17px;color:var(--acc)}
+.pan .ds{font-size:12px;color:var(--tx);opacity:.9;margin-top:1px}
+.chuan{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:10px 0;font-size:20px}
+.chuan .ar{color:var(--mut);font-size:14px;line-height:1}
+.tag{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-size:11px;color:var(--mut);margin:2px}
+#chat{height:calc(100vh - 330px);min-height:220px;overflow-y:auto;padding:10px 4px;background:linear-gradient(180deg,#151922 0%,#12151c 100%);border-radius:10px}
+.msg{margin-bottom:14px;display:flex;gap:8px;align-items:flex-start}
+.msg .ava{width:30px;height:30px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.msg.me .ava{background:var(--acc);color:#1a1408;order:2}
+.msg.ai .ava{background:linear-gradient(135deg,#2f6fc0,#1e8449);color:#fff}
+.msg .wrap{max-width:82%}
+.msg.me .wrap{text-align:right}
+.msg .bubble{display:inline-block;padding:10px 13px;border-radius:12px;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.7;text-align:left}
+.msg.me .bubble{background:linear-gradient(135deg,#d4af5f,#c8a45c);color:#1a1408;border-bottom-right-radius:3px;box-shadow:0 2px 8px #0004}
+.msg.ai .bubble{background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:3px;box-shadow:0 2px 8px #0003}
+.msg .who{font-size:11px;color:var(--mut);margin-bottom:4px;padding:0 3px}
+.md b{color:var(--acc)}.md h3{color:var(--acc);font-size:15px;margin:10px 0 5px;border-left:3px solid var(--acc);padding-left:7px}
+.md .lg{display:inline-block;background:#2a3342;border-radius:4px;padding:1px 6px;margin:2px 3px 2px 0;font-size:12px;color:#cfe0f5}
+input[type=range]{padding:0}
+.sw{display:flex;align-items:center;gap:10px;margin:10px 0}.sw label{margin:0;color:var(--tx);font-size:14px}
+.err{color:var(--red);font-size:13px;margin-top:8px}.ok{color:var(--green)}
+.seg{display:flex;background:var(--card2);border-radius:7px;padding:3px;margin-bottom:10px}
+.seg div{flex:1;text-align:center;padding:7px 4px;border-radius:5px;font-size:12px;color:var(--mut);cursor:pointer}
+.seg div.on{background:var(--acc);color:#1a1408;font-weight:600}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+/* ===== 传统九宫天地盘 ===== */
+.jg{background:#fff;color:#1a2740;border:2px solid #2f6fc0;border-radius:4px;font-size:13px;overflow:hidden}
+.jg-top{display:flex;border-bottom:2px solid #2f6fc0}
+.jg-pillars{width:118px;flex:none;display:flex;border-right:2px solid #2f6fc0}
+.jg-pil{flex:1;text-align:center;border-right:1px solid #bcd2ea}
+.jg-pil:last-child{border-right:0}
+.jg-pil .lb{background:#eaf2fc;color:#2f6fc0;font-size:12px;padding:2px 0;border-bottom:1px solid #bcd2ea}
+.jg-pil .gz{font-size:15px;font-weight:600;padding:3px 0;color:#c0392b}
+.jg-mid{flex:1;min-width:0;padding:4px 8px;font-size:12px;line-height:1.5}
+.jg-mid .cal{font-weight:600;color:#1a2740}
+.jg-mid .jie{color:#7a8699}
+.jg-side{width:74px;flex:none;border-left:2px solid #2f6fc0;font-size:12px}
+.jg-side div{display:flex;justify-content:space-between;padding:3px 6px;border-bottom:1px solid #bcd2ea}
+.jg-side div:last-child{border-bottom:0}
+.jg-side .lb{background:#eaf2fc;color:#2f6fc0}
+.jg-bar{display:flex;border-bottom:2px solid #2f6fc0;font-size:13px}
+.jg-bar span{flex:1;padding:3px 8px;border-right:1px solid #bcd2ea}
+.jg-bar span:last-child{border-right:0}
+.jg-bar b{color:#c0392b}
+.jg-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);aspect-ratio:1/1;border-top:1px solid #2f6fc0}
+.jg-cell{border-right:1px solid #9dbde0;border-bottom:1px solid #9dbde0;padding:3px 5px;position:relative;min-width:0;overflow:hidden}
+.jg-cell:nth-child(4n){border-right:0}
+.jg-cell:nth-child(n+13){border-bottom:0}
+.jg-cell .sha{position:absolute;top:3px;left:5px;right:5px;display:flex;justify-content:space-between;font-size:10px;color:#8a97a8;white-space:nowrap}
+.jg-cell .sha i{font-style:normal}
+.jg-cell .tp{position:absolute;top:20px;right:6px;font-size:14px;color:#2f6fc0}
+.jg-cell .gz{position:absolute;bottom:5px;left:6px;font-size:15px}
+.jg-cell .gz .g{color:#1e8449}.jg-cell .gz .z{color:#c0392b;margin-left:3px}
+.jg-cell .big{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:44px;font-weight:700;color:#bcd2ea;line-height:1}
+.jg-cell .big.act{color:#2f6fc0}
+.jg-core{grid-column:2/4;grid-row:2/4;border-right:1px solid #2f6fc0;border-bottom:1px solid #2f6fc0;display:flex;flex-direction:column;padding:4px 6px}
+.jg-core .ct{display:flex;flex-direction:column;gap:1px;border-bottom:1px dashed #bcd2ea;padding-bottom:3px}
+.jg-core .ct div{font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.jg-core .ct div b{color:#2f6fc0;font-size:14px}
+.jg-core .ct .lq{color:#333}
+.jg-core .ct .gz3{color:#c0392b;font-weight:600}
+.jg-core .ct .js{color:#2f6fc0}
+.jg-core .cs{display:flex;justify-content:space-around;margin-top:4px}
+.jg-core .cs div{text-align:center;font-size:12px}
+.jg-core .cs .j{color:#2f6fc0;font-size:14px;font-weight:600}
+.jg-core .cs .gz{color:#c0392b;font-size:12px}
+.jg-core .cs .di{color:#8a97a8;font-size:12px}
+.jg-sha-bar{border-top:2px solid #2f6fc0;margin-top:2px;padding:5px 7px;font-size:11px;line-height:1.7;color:#5a6a80}
+.jg-sha-bar b{color:#2f6fc0}
+.jg-note{border-top:2px solid #2f6fc0;margin-top:2px;padding:6px 8px;font-size:12px;color:#2c3e50;background:#f7fafd}
+.jg-note b{color:#c0392b}
+.jg-cols{display:flex;gap:2px;margin-top:2px}
+.jg-cols span{flex:1;background:#eaf2fc;color:#2f6fc0;text-align:center;font-size:11px;padding:2px 0;border-radius:2px}
+</style>
+</head><body>
+<header><h1>六壬断课 · AI</h1><div class="sub">本地排盘 + DeepSeek 断课</div></header>
+<div class="tabs">
+ <div class="tab on" data-p="p1">起课</div>
+ <div class="tab" data-p="p2">盘面</div>
+ <div class="tab" data-p="p3">断课对话</div>
+ <div class="tab" data-p="p5">案例</div>
+ <div class="tab" data-p="p4">设置</div>
+</div>
+
+<!-- 起课 -->
+<div class="page on" id="p1">
+ <div class="card">
+  <div class="sec">日期</div>
+  <div class="row"><input id="date" type="date" value="2026-12-12"></div>
+  <div class="sec">时间</div>
+  <div class="row">
+   <input id="clock" type="time" value="22:23" style="flex:1">
+   <button id="btnNow" class="ghost" style="width:auto;white-space:nowrap">用现在时间</button>
+  </div>
+  <label class="sw"><input type="checkbox" id="yezi" style="width:auto;margin-right:6px">夜子时进位（23–24点算次日）</label>
+  <div class="hint" id="gzSrc">由时刻推算；点下方干支可手改（手改后以手排为准）</div>
+  <div class="pillbox">
+   <div class="pillrow">
+    <div class="pz"><span class="lb">年</span><input id="sYear" maxlength="2" placeholder="丙午"></div>
+    <div class="pz"><span class="lb">月</span><input id="sMonth" maxlength="2" placeholder="庚子"></div>
+    <div class="pz"><span class="lb">日</span><input id="day" maxlength="2" placeholder="庚申"></div>
+   </div>
+   <div class="pillrow">
+    <div class="pz"><span class="lb">时</span><input id="sHour" maxlength="2" placeholder="丁亥"></div>
+    <div class="pz"><span class="lb">月建</span><input id="jian" maxlength="1" placeholder="子"></div>
+    <div class="pz"><span class="lb">月将</span><input id="jiang" maxlength="1" placeholder="寅"></div>
+   </div>
+  </div>
+  <input type="hidden" id="hour" value="亥">
+  <div class="sec">年命（可选）</div>
+  <div class="row">
+   <select id="sex"><option value="男">性别·男</option><option value="女">性别·女</option></select>
+   <input id="birthYear" type="number" inputmode="numeric" placeholder="出生年(如1990)→精确行年干支" style="flex:2">
+  </div>
+  <div class="row">
+   <select id="ming"><option value="">本命·不选</option><option>子</option><option>丑</option><option>寅</option><option>卯</option><option>辰</option><option>巳</option><option>午</option><option>未</option><option>申</option><option>酉</option><option>戌</option><option>亥</option></select>
+   <select id="nian"><option value="">行年·自动/不选</option><option>子</option><option>丑</option><option>寅</option><option>卯</option><option>辰</option><option>巳</option><option>午</option><option>未</option><option>申</option><option>酉</option><option>戌</option><option>亥</option></select>
+   <select id="year"><option value="">太岁·不选</option><option>子</option><option>丑</option><option>寅</option><option>卯</option><option>辰</option><option>巳</option><option>午</option><option>未</option><option>申</option><option>酉</option><option>戌</option><option>亥</option></select>
+  </div>
+  <div id="nianHint" class="hint" style="color:var(--acc)">选本命＋太岁即自动生成行年（按性别顺逆，默认男）；填出生年可定完整干支。</div>
+  <div class="sec">所占之事</div>
+  <div class="row" style="align-items:center;margin-bottom:8px">
+   <span style="flex:0 0 32px;color:var(--mut);font-size:13px">门</span>
+   <select id="gate" style="flex:1">
+    <option value="">不限定（通用）</option>
+    <option value="官">官门 · 官运功名</option>
+    <option value="病">病门 · 疾病</option>
+    <option value="财">财门 · 财运</option>
+    <option value="婚">婚门 · 婚姻</option>
+    <option value="宅">宅门 · 家宅</option>
+    <option value="失">失门 · 失物</option>
+    <option value="行">行门 · 出行迁移</option>
+    <option value="试">试门 · 考试</option>
+    <option value="讼">讼门 · 官讼</option>
+    <option value="天时">天时</option>
+    <option value="胎产">胎产</option>
+    <option value="其他">其他</option>
+   </select>
+  </div>
+  <textarea id="question" rows="2" placeholder="具体所问，如：今年能不能升职、这次考试过不过"></textarea>
+  <button class="wide" id="btnPan">起课排盘</button>
+ </div>
+ <div class="card" id="panBox" style="display:none"><div id="panView"></div>
+  <button class="wide" id="btnAsk">带此盘去断课 →</button>
+ </div>
+</div>
+
+<!-- 盘面 -->
+<div class="page" id="p2">
+ <div class="card" id="panFull"><div class="hint">先到「起课」排一盘。</div></div>
+ <div class="card">
+  <div class="sec">同盘古案 · 四课三传精确匹配</div>
+  <div class="hint">按当前盘的四课＋三传逐位比对（非只看三传）。仅对有完整将+时辰、能反算四课三传的古案生效。</div>
+  <button id="caseSame" class="wide btn2">查与当前盘四课三传完全相同的古案</button>
+  <div id="sameList" class="hint" style="margin-top:10px"></div>
+  <div id="sameDetail" style="display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+   <button id="sameBack" class="btn2">← 返回列表</button>
+   <div id="sameBody" style="font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin-top:8px"></div>
+  </div>
+ </div>
+</div>
+
+<!-- 对话 -->
+<div class="page" id="p3">
+ <div id="chat"><div class="msg ai"><div class="bubble">排好盘后点「带此盘去断课」，我会按六壬判据逐条下断。你可继续追问某一条。</div></div></div>
+ <div class="row" style="margin:6px 8px;gap:6px;align-items:center">
+  <select id="offlineCat" style="flex:1"><option>通用</option><option>财运</option><option>婚姻</option><option>疾病</option><option>功名</option><option>考试</option><option>出行</option><option>失物</option><option>官讼</option><option>家宅</option><option>胎产</option><option>天时</option></select>
+  <button class="btn2" id="btnOffline">离线象解</button>
+ </div>
+ <div class="card" style="margin:8px">
+  <div class="row"><textarea id="input" rows="2" placeholder="追问，如：财那条再说细点，应期在几月？"></textarea><button id="btnSend">发送</button></div>
+  <div class="hint">每条消息带上当前盘与判据；空格/换行发送需点按钮。</div>
+  <button id="btnSaveChat" class="wide" style="margin-top:8px">存此盘与断语到「我的案例」</button>
+  <div id="chatSaveMsg" class="hint"></div>
+ </div>
+</div>
+
+<!-- 案例 -->
+<div class="page" id="p5">
+ <div class="seg" id="caseSeg"><div class="on" data-t="gu">三库古案</div><div data-t="my">我的案例</div></div>
+ <!-- 三库古案 -->
+ <div id="caseGu">
+  <div class="card">
+   <div class="sec">三库古案 · <span id="caseStat">加载中…</span></div>
+   <div class="row"><input id="caseQ" placeholder="搜关键词/门/来源，如 病、财、邵案"><button id="caseGo" class="btn2" style="flex:0 0 62px">搜</button></div>
+   <div class="row" style="margin-top:6px">
+    <select id="caseSrc"><option value="">全部来源</option><option>邵案</option><option>神言易</option><option>汇选</option></select>
+    <select id="caseGate"><option value="">全部门</option><option>官</option><option>病</option><option>财</option><option>婚</option><option>宅</option><option>失</option><option>行</option><option>试</option><option>其他</option></select>
+   </div>
+   <div id="caseList" class="hint" style="margin-top:10px"></div>
+   <div id="caseDetail" style="display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+    <button id="caseBack" class="btn2">← 返回列表</button>
+    <div id="caseBody" style="font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin-top:8px"></div>
+   </div>
+  </div>
+ </div>
+ <!-- 我的案例 -->
+ <div id="caseMy" style="display:none">
+  <div class="card">
+   <div class="sec">我的案例 · <span id="myStat">0 条</span></div>
+   <div class="row"><input id="myQ" placeholder="搜自己的案例"><button id="myGo" class="btn2" style="flex:0 0 62px">搜</button></div>
+   <div id="myList" class="hint" style="margin-top:10px"></div>
+   <div id="myDetail" style="display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+    <button id="myBack" class="btn2">← 返回列表</button><button id="myDel" class="btn2" style="margin-left:6px">删除此条</button><button id="myRedo" class="btn2" style="margin-left:6px">用此盘重断</button>
+    <div id="myBody" style="font-size:13px;line-height:1.8;white-space:pre-wrap;word-break:break-word;margin-top:8px"></div>
+    <div id="myChat" style="margin-top:10px"></div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="sec">存当前盘为案例</div>
+   <input id="caseTitle" placeholder="标题，如 庚申日年运验证">
+   <textarea id="caseNote" rows="2" placeholder="断语/备注（存本机）" style="margin-top:6px"></textarea>
+   <button id="caseSave" class="wide" style="margin-top:6px">存案例</button>
+   <div id="caseSaveMsg" class="hint"></div>
+  </div>
+ </div>
+</div>
+
+<!-- 设置 -->
+<div class="page" id="p4">
+ <div class="card">
+  <div class="sec">DeepSeek API</div>
+  <label>API Key</label><input id="apikey" type="password" placeholder="sk-...">
+  <label>模型</label>
+  <select id="model"><option value="deepseek-flash">deepseek-flash（最新，推荐）</option><option value="deepseek-v4-pro">deepseek-v4-pro（更强）</option></select>
+  <div class="sw"><label>判据库</label><select id="promptLevel"><option value="core">核心判据库（约8万字·默认）</option><option value="full">标准判据库（全量·按门加载）</option></select></div>
+  <div class="sw"><label>思考模式</label><select id="think"><option value="false">关闭（快）</option><option value="true">开启（深，慢）</option></select></div>
+  <div class="sw"><label style="display:flex;align-items:center"><input type="checkbox" id="oracleOn" style="width:auto;margin-right:6px">取象增强层（袖里乾坤·默认关，可开/关对比占断效果）</label></div>
+  <div class="sw"><label style="display:flex;align-items:center"><input type="checkbox" id="trueSolar" style="width:auto;margin-right:6px">真太阳时校正（默认关）</label></div>
+  <div class="sw"><label>经度（东经为正，留空用东八区标准 120°）</label><input id="longitude" type="number" step="0.1" placeholder="如 116.4"></div>
+  <button class="wide" id="btnSave">保存设置</button>
+  <div id="setMsg" class="hint"></div>
+  <div class="hint" style="margin-top:16px">Key 只存在本机，不随包分发。断课需联网；排盘与查表离线可用。</div>
+  <div class="hint" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">版本 v3.0-enhanced · 2026-12-19（新增《袖里乾坤》取象增强层，设置页可开/关对比占断效果）</div>
+ </div>
+</div>
+
+<script src="js/jieqi.js"></script>
+<script src="js/liuren.js"></script>
+<script src="js/xs-engine.js"></script>
+<script src="js/xs-patterns.js"></script>
+<script src="js/xs-analyze.js"></script>
+<script src="js/pattern-digest.js"></script>
+<script src="js/prompts.js"></script>
+<script src="js/cases.js"></script>
+<script src="js/app.js"></script>
+</body></html>
