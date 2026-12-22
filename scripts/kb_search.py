@@ -24,8 +24,9 @@ import argparse, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_KB = os.path.join(HERE, "..", "data", "kb_body.md")
 
-# 卡片起始：### T7.3 / ### A2.疾病 / ## T5 / ## 下编第二章 ...（A2）/ ### T6.1 等
-RE_CARD = re.compile(r'^(#{2,4})\s+((?:T|A)\d+(?:\.\d+)?(?:\.[^ ]+)?|A2\.[^\s]+)\s*(.*)$')
+# 卡片起始：### T7.3 / ### A2.疾病 / ## T5 / ## X16 毕法赋（《寻源编》检索库）/ ### T6.1 等
+# X 编号 = 《大六壬寻源编》检索卡片（data/kb_xunyuan.md，按需检索旁参）
+RE_CARD = re.compile(r'^(#{2,4})\s+((?:T|A|X)\d+(?:\.\d+)?(?:\.[^ ]+)?|A2\.[^\s]+)\s*(.*)$')
 
 
 def load_cards(path):
