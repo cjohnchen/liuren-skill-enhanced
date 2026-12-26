@@ -779,8 +779,9 @@ def form(day, jiang, shi, gate, ming=None, age=None, sex="男", year=None, nian=
                  "（641 签证案「贵临卯酉为励德课，宅必迁移，主离家出门」，未乘朱雀临干＝签证到人、乘飞机出国）。"
                  "占迁移、出国、调动见此＝**动得成**，占病见之＝**须换地方治／转院**。")
     # 引从（2026-11-29 立，02 〇前之三十九，全库原无此条）
-    #   三路都查：本命／日干寄宫／行年。取该支在十二支序列上的**前一位为引、后一位为从**，
-    #   两位俱见于课传，才算成。三传首尾夹中传只是最常见的那一种形态，不是定义。
+    #   焦点逐路查：本命／行年／日干寄宫／日支／贵人／天后等天将所乘之支（2026-12-26 扩焦点：
+    #   所夹不止年命，《汇选》有引干、引支、引贵、引天后）。取该支在十二支序列上的
+    #   **前一位为引、后一位为从**，两位俱见于课传，才算成。三传首尾夹中传只是最常见的一种形态。
     try:
         _yc = []
         if ming and ming in D:
@@ -789,6 +790,13 @@ def form(day, jiang, shi, gate, ming=None, age=None, sex="男", year=None, nian=
             _yc.append((JI[gan], "日干寄宫"))
         if nian and nian in D:
             _yc.append((nian, "行年"))
+        if zhi in D:
+            _yc.append((zhi, "日支"))
+        for _z, _jn in jb.items():
+            if _jn == "贵人":
+                _yc.append((_z, "贵人"))
+            elif _jn == "天后":
+                _yc.append((_z, "天后"))
         # 「在课传」＝四课上神＋三传，不含天地盘全表（t 是十二支全映射，用它会把整盘算成课传）
         _in = {gs, gy, zs, zy} | set(ch)
         _hits = {}
