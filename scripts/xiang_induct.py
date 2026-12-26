@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""48 案例象归纳：从 2818 案（cases.js）里抽「字 → 象」句，按十四门归类。
+"""47 案例归纳（原 48）：从 2818 案（cases.js）里抽「字 → 象」句，按十四门归类。
 
 用法：
   python3 scripts/xiang_induct.py [--cases PATH] [--csv PATH] [--md PATH]
+
+  CSV → data/47_案例象归纳.csv（默认写）；--md 可选，出「归纳层片段」（替换 47 §三 各门的表）。
 
 思路：
   · 抽句：正文里匹配「<字><为|主|是|作|即|乃|代表|象><象>」，字取字表（十二支神／十二天将／六亲／神煞／位／关系）；
@@ -105,12 +107,12 @@ def write_md(rows, cases, path, min_n=2, top_per_gate=60):
     KIND_ORDER = ['支神', '天将', '六亲', '神煞', '关系', '位']
     L = []
     A = L.append
-    A('# 48｜案例象归纳·十四门（从 2818 案抽出的「字→象」；v1.0，2026-12-26）')
+    A('# 47｜案例归纳·十四门（归纳层片段，xiang_induct.py 生成）')
     A('')
     A('> **怎么来的**：`scripts/xiang_induct.py` 读 `cases.js` 2818 案（邵 342／神言易 601／汇选 821／冯 147／现壬 485／镜雪 422），'
       '在正文里匹配「字＋为/主/是/作/即/乃/代表/象＋象」，按门聚合（同案重复只计一次），只列**案数 ≥2** 的，单次出现的在 CSV。')
-    A('> **怎么用**：跟 `47_象典_门类坐标` 并读——47 是**坐标（规则层，门×类→该看哪些字）**，48 是**实证（语料里这些字真被读成过什么）**；'
-      '两边冲突时以 `02` 门判据与 47 坐标为准，48 只作「读象时的备选与例句」。')
+    A('> **怎么用**：跟 `47_象典_门类坐标` 并读——47 上半是**坐标（规则层，门×类→该看哪些字）**，本片段是**归纳（实证：语料里这些字真被读成过什么）**；'
+      '两边冲突时以 `02` 门判据与 47 坐标为准，归纳只作「读象时的备选与例句」。')
     A('> **边界**：机器抽句是粗筛，含噪声（反例、转述、个别误切）；一条象是否可用仍看门类对不对（`47` §0：未定门类不查象）。**不新造象、不改原文**。')
     A('')
     total = len(rows); n2 = sum(1 for r in rows if r['次数'] >= 2); n3 = sum(1 for r in rows if r['次数'] >= 3)
@@ -190,7 +192,7 @@ def write_md(rows, cases, path, min_n=2, top_per_gate=60):
     A('## 来源与复算')
     A('')
     A('- 输入：`/workspace/liuren-tianshu-desktop/desktop/www/data/cases.js`（2818 案）。')
-    A('- 脚本：`scripts/xiang_induct.py`；明细 CSV：`data/48_案例象归纳.csv`（全量 8000+ 条，含「例案」与「例句」原句）。')
+    A('- 脚本：`scripts/xiang_induct.py`；明细 CSV：`data/47_案例象归纳.csv`（全量 8000+ 条，含「例案」与「例句」原句）。')
     A('- 复算：`python3 scripts/xiang_induct.py`（同输入同输出；改清洗规则须重跑并回写本表头）。')
     A('- 配套：`47_象典_门类坐标`（规则层坐标）、`46_人随卦走理气归象规则`（落事定门类）、`33`/`34`/`35`（月将／天将／神煞六亲原卡）。')
     with open(path, 'w', encoding='utf-8') as fh:
@@ -202,8 +204,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--cases', default='/workspace/liuren-tianshu-desktop/desktop/www/data/cases.js')
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ap.add_argument('--csv', default=os.path.join(base, 'data', '48_案例象归纳.csv'))
-    ap.add_argument('--md', default=os.path.join(base, 'references', '48_案例象归纳_十四门.md'))
+    ap.add_argument('--csv', default=os.path.join(base, 'data', '47_案例象归纳.csv'))
+    ap.add_argument('--md', default='')
     ap.add_argument('--min-n', type=int, default=2)
     ap.add_argument('--top', type=int, default=60)
     a = ap.parse_args()
@@ -212,9 +214,9 @@ def main():
     cases = json.loads(raw[i:].rstrip().rstrip(';'))
     rows = build(cases)
     write_csv(rows, a.csv)
-    n = write_md(rows, cases, a.md, a.min_n, a.top)
+    n = write_md(rows, cases, a.md, a.min_n, a.top) if a.md else 0
     print('cases=%d rows=%d (>=2:%d >=3:%d) csv=%s md=%s(%d lines)' % (
-        len(cases), len(rows), sum(1 for r in rows if r['次数'] >= 2), sum(1 for r in rows if r['次数'] >= 3), a.csv, a.md, n))
+        len(cases), len(rows), sum(1 for r in rows if r['次数'] >= 2), sum(1 for r in rows if r['次数'] >= 3), a.csv, a.md or '-', n))
 
 
 if __name__ == '__main__':
