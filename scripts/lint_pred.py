@@ -628,16 +628,18 @@ def check_cand(blk):
 def check_calib(blk):
     m = CALIB.search(blk)
     if not m:
-        return ["未写「校准：」行（起点＝…｜调整＝…｜p＝…）"]
+        return ["未写「校准：」行（方向＝…｜基率＝…｜调整＝…｜p＝…）"]
     line = m.group(1)
     errs = []
-    start = labeled_val(line, "起点")
+    direc = labeled_val(line, "方向")
+    if direc is None:
+        direc = labeled_val(line, "起点")
     adj = labeled_val(line, "调整")
     pv = labeled_val(line, r"[pP]")
-    if start is None or not start.strip() or PLACEHOLDER_STRICT.search(start):
-        errs.append("校准行缺「起点＝」（写池／门基率；无基率写「无，按0.5」）")
-    elif not re.search(r"基率|池|门|0\.5", start):
-        errs.append("校准行「起点」须写池／门基率（无则写「无，按0.5」）")
+    if direc is None or not direc.strip() or PLACEHOLDER_STRICT.search(direc):
+        errs.append("校准行缺「方向＝」（写归象九步所定的押成／押不成，不写基率）")
+    elif not re.search(r"押成|押不成|成|不成|未定|两可", direc):
+        errs.append("校准行「方向」须写归象所定的押成／押不成；基率只作刻度，不作方向")
     if adj is None or not adj.strip() or PLACEHOLDER_STRICT.search(adj):
         errs.append("校准行缺「调整＝」（写证据方向与幅度，或「无调整」）")
     if pv is None:
