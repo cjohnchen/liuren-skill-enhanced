@@ -378,7 +378,7 @@
     if (lqC(sc[0]) === '子孙' && lqC(sc[2]) === '子孙' && (hasJiang('玄武') || hasJiang('天空'))) add('人宅受脱俱招盗', '');
     if (sheng(wx3[2], wx3[0])) add('末助初兮三等论', '末生初');
     else if (lh(c) === a) add('末助初兮三等论', '末合初');
-    if (xunWei && (a === xunWei || sc[0].zhi === xunWei || a === '戌' || a === '亥')) add('闭口卦体两般推', '');
+    if (xunWei && (a === xunWei || sc[0].zhi === xunWei)) add('闭口卦体两般推', '');
     if (allCells.some(function (cc) { return jg(cc) === '玄武' && (cc.zhi === pan.jiang || cc.di === pan.jiang); })) add('太阳照武宜擒贼', '');
     if (hasJiang('天后') && hasJiang('六合')) add('后合占婚岂用媒', '');
     if (lu && ma && ((sc[0].zhi === lu || sc[2].zhi === lu || z.indexOf(lu) >= 0) && (sc[0].zhi === ma || sc[2].zhi === ma || z.indexOf(ma) >= 0))) add('富贵干支逢禄马', '');
