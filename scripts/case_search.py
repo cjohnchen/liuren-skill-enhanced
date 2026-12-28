@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""案例库检索：邵案 342 案 + 神言易 601 案 + 壬占汇选 821 案 + 冯案 147 案 + 现壬 485 案 + 镜雪 422 案（共 2818 案）
+"""案例库检索：邵案 342 案 + 神言易 601 案 + 壬占汇选 821 案 + 冯案 147 案 + 现壬 485 案 + 镜雪 422 案 + 观变失物古案 48 案（共 2866 案）
 
 搜索是旁证，不是判据。案例只能用来「看古人遇到同样结构怎么读」，
 不许拿它压本门判据，也不许把案例里的断语当成本课结论。
@@ -13,12 +13,12 @@
   python3 scripts/case_search.py --day 己亥 --jiang 午 --shi 寅
   python3 scripts/case_search.py --q 肺癌
   python3 scripts/case_search.py --book 指南 --limit 10
-  python3 scripts/case_search.py --id shao:12 / sy:A:700 / hz:12 / feng:1 / xianren:1 / jx:297   # 出全文
+  python3 scripts/case_search.py --id shao:12 / sy:A:700 / hz:12 / feng:1 / xianren:1 / jx:297 / gb:801   # 出全文
   python3 scripts/case_search.py --random --gate 财 --limit 3
   python3 scripts/case_search.py --gate 病 --json       # 机器可读
 
 字段
-  id        邵案 shao:<号>｜神言易 sy:<稿>:<号>｜汇选 hz:<号>｜冯案 feng:<号>｜现壬 xianren:<号>｜镜雪 jx:<号>
+  id        邵案 shao:<号>｜神言易 sy:<稿>:<号>｜汇选 hz:<号>｜冯案 feng:<号>｜现壬 xianren:<号>｜镜雪 jx:<号>｜观变 gb:<号>
   gate      门（病/婚/宅/失/行/来意/财/试/官/讼/胎/天时/其他…）
   day       日柱（甲午日）
   jiangshi  将时（午将申时）
@@ -29,18 +29,21 @@
   seg       验案结局原文（神言易）
   text      盘＋原文断语（全文，--id 才出）
 
-六库口径
+七库口径
   邵案 342＝1018 条按案指纹去重后的唯一案（原书 1326 条、跨书重出 676 条）
-  神言易 601、汇选 821、冯案 147、现壬 485、镜雪 422 原样；六库有重叠，统计须按唯一课去重，不按条数
+  神言易 601、汇选 821、冯案 147、现壬 485、镜雪 422 原样
+  观变 48＝《丢失物品古案例合集》48 案（观变 gb: 原案，失物门；23 案与汇选／邵案同案）
+  七库有重叠，统计须按唯一课去重，不按条数
 """
 import argparse, json, os, random, re, sys
 from collections import Counter
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 FILES = {"shao": "shao_342.json", "sy": "sy_601.json", "hz": "rzhx_821.json",
-         "feng": "feng_147.json", "xianren": "xianren_485.json", "jx": "jx_422.json"}
+         "feng": "feng_147.json", "xianren": "xianren_485.json", "jx": "jx_422.json",
+         "gb": "gb_48.json"}
 TAGS = {"shao": "邵案", "sy": "神言易", "hz": "汇选",
-        "feng": "冯案", "xianren": "现壬", "jx": "镜雪"}
+        "feng": "冯案", "xianren": "现壬", "jx": "镜雪", "gb": "观变"}
 
 
 def load():
@@ -92,7 +95,7 @@ def norm(x):
             "res_old": "", "kind": "",
             "text": x.get("text", ""),
         }
-    if tag in ("feng", "xianren", "jx"):
+    if tag in ("feng", "xianren", "jx", "gb"):
         j, s = x.get("jiang", ""), x.get("shi", "")
         g = x.get("gate", "")
         if g == "胎产":
@@ -102,7 +105,7 @@ def norm(x):
             "day": x.get("day", ""), "jiang": j, "shi": s,
             "jiangshi": f"{j}将{s}时" if j and s else "",
             "keti": x.get("keti", ""), "keti_tool": "",
-            "q": x.get("q", ""), "book": "", "who": "",
+            "q": x.get("q", ""), "book": x.get("src", "") if tag == "gb" else "", "who": "",
             "verdict": "", "seg": "",
             "res_old": "", "kind": "",
             "text": x.get("text", ""),
@@ -203,7 +206,7 @@ def stats(rows):
     print(f"总计 {len(rows)} 案：" + "｜".join(
         f'{TAGS[t]} {sum(1 for x in rows if x["src_tag"] == t)}'
         for t in FILES if any(x["src_tag"] == t for x in rows)))
-    for tag in ("shao", "sy", "feng", "xianren", "jx"):
+    for tag in ("shao", "sy", "feng", "xianren", "jx", "gb"):
         sub = [norm(x) for x in rows if x["src_tag"] == tag]
         if not sub:
             continue
@@ -228,9 +231,9 @@ def stats(rows):
 
 
 def main():
-    p = argparse.ArgumentParser(add_help=True, description="六壬案例库检索（2818 案）")
+    p = argparse.ArgumentParser(add_help=True, description="六壬案例库检索（2866 案）")
     p.add_argument("--stats", action="store_true", help="统计")
-    p.add_argument("--src", choices=list(FILES), help="限定库：shao／sy／hz／feng／xianren／jx")
+    p.add_argument("--src", choices=list(FILES), help="限定库：shao／sy／hz／feng／xianren／jx／gb")
     p.add_argument("--gate", help="门：病/婚/宅/失/行/财/试/官/讼/胎/来意…")
     p.add_argument("--day", help="日柱，如 甲午")
     p.add_argument("--jiang", help="月将，如 午")
@@ -239,7 +242,7 @@ def main():
     p.add_argument("--book", help="书名（邵案/汇选）")
     p.add_argument("--verdict", help="结局：成/凶/?（邵案）｜吉/凶/?（神言易）")
     p.add_argument("--q", help="关键词，搜问句与全文")
-    p.add_argument("--id", help="取全文，如 shao:12 / sy:A:700 / hz:12 / feng:1 / xianren:1 / jx:297")
+    p.add_argument("--id", help="取全文，如 shao:12 / sy:A:700 / hz:12 / feng:1 / xianren:1 / jx:297 / gb:801")
     p.add_argument("--limit", type=int, default=8)
     p.add_argument("--random", action="store_true", help="随机抽样")
     p.add_argument("--json", action="store_true")

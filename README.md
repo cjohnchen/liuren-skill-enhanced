@@ -104,7 +104,7 @@ python3 keming_name.py 乙亥 丑 辰
 | `scripts/batch_form.py` | 按 keys.json 整批起盘（需案例集，见下） |
 | `scripts/keming_name.py` `lint_pred.py` | 课名、预测自检 |
 | `scripts/jyq_ke_index.json` | 《集应钤》720 课目录索引（起盘后自动查书页） |
-| `scripts/case_search.py` | **案例检索**：按门／日柱／将时／课体／关键词查 2818 案原文（六库：邵案 342／神言易 601／汇选 821／冯案 147／现壬 485／镜雪 422）（`data/`） |
+| `scripts/case_search.py` | **案例检索**：按门／日柱／将时／课体／关键词查 2866 案原文（七库：邵案 342／神言易 601／汇选 821／冯案 147／现壬 485／镜雪 422／观变失物古案 48）（`data/`） |
 | `references/31_案例库.md` | 案例库用法与引用规矩：只作旁证、不压判据、引必原句带 id |
 | `references/32_神言易读法索引.md` | sy 400 例读法索引：80 条按门＋11 条 C；认门后、落笔前查同门条；C 不进 p |
 
